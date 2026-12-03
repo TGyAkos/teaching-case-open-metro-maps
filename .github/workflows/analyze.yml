@@ -21,16 +21,13 @@ jobs:
         with:
           java-version: '21'
           distribution: 'temurin'
+          cache: 'maven'
 
-      - name: Compile only (no tests)
-        run: mvn test-compile
-
-      - name: SonarQube Scan
-        uses: SonarSource/sonarqube-scan-action@70bad232163b09d998ea0707ee80c0ec80798c16 # v8.5.1
+      - name: Compile and run SonarQube analysis
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
-        with:
-          args: >
-            -Dsonar.organization=tgyakos
-            -Dsonar.projectKey=TGyAkos_teaching-case-open-metro-maps
-            -Dsonar.java.binaries=**/build/classes
+        run: >
+          mvn -B test-compile org.sonarsource.scanner.maven:sonar-maven-plugin:sonar
+          -Dsonar.host.url=https://sonarcloud.io
+          -Dsonar.organization=tgyakos
+          -Dsonar.projectKey=TGyAkos_teaching-case-open-metro-maps
